@@ -200,3 +200,8 @@ details p { margin-top: 8px; color: var(--hint); font-size: 15px; }
   .sk, .sk-box { animation: none; }
   .toast { transition: none; }
 }
+
+/* date inputs must not overflow the screen (RTL, iOS) */
+.in, input[type="date"].in, input.in { box-sizing: border-box; max-width: 100%; min-width: 0; }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; text-align: start; }
+input[type="date"]::-webkit-date-and-time-value { text-align: start; }
