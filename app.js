@@ -32,6 +32,7 @@ function h(tag, attrs) {
 }
 function add(e, c) {
   if (c == null || c === false) return;
+  if (c === 'null' || c === 'undefined') return;
   if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; }
   e.append(c.nodeType ? c : document.createTextNode(String(c)));
 }
@@ -648,7 +649,7 @@ function ProductEdit(root, args, scr) {
       f.category.el, h('datalist', { id: 'cats' }, PS.cats.map(function (c) { return h('option', { value: c }); })),
       f.features.el, f.offer.el, f.sale.el, h('p', { class: 'hint', text: S.edit.saleHint }), f.psize.el, f.punit.el, imgBox,
       h('label', { class: 'check' }, active, h('span', { text: S.edit.active })),
-      !isNew && p.updated_at ? h('div', { class: 'hint gap' }, S.edit.lastEdit + ': ' + fmtTime(p.updated_at)) : null,
+      !isNew && p.updated_at && fmtTime(p.updated_at) ? h('div', { class: 'hint gap' }, S.edit.lastEdit + ': ' + fmtTime(p.updated_at)) : null,
       del);
 
     function collect() {
