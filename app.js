@@ -727,9 +727,12 @@ function ProductEdit(root, args, scr) {
 /* import                                                              */
 /* ------------------------------------------------------------------ */
 
-function downloadSample() {
-  var url = String(C.API_BASE).replace(/\/$/, '').replace(/\/api\/v1$/, '') + '/template.xlsx';
-  try { tg.openLink(url); } catch (e) { window.open(url, '_blank'); }
+async function downloadSample() {
+  try {
+    await api('POST', '/template/send', { body: {} });
+    buzz('success');
+    toast(S.imp.templateSent);
+  } catch (e) { fail(e); }
 }
 
 function Import(root, args, scr) {
