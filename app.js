@@ -299,7 +299,8 @@ function tabList() {
 /* ------------------------------------------------------------------ */
 
 function titleBar(text, action) {
-  return h('div', { class: 'top' }, h('h1', { class: 'title', text: text }), action || null);
+  var bk = stack.length > 1 ? h('button', { type: 'button', class: 'backbtn', 'aria-label': S.back, onclick: back }, '→ ' + S.back) : null;
+  return h('div', { class: 'top' }, bk, h('h1', { class: 'title', text: text }), action || null);
 }
 function tap(el, fn) {
   el.setAttribute('role', 'button');
@@ -715,13 +716,8 @@ function ProductEdit(root, args, scr) {
 /* ------------------------------------------------------------------ */
 
 function downloadSample() {
-  var csv = '﻿' + S.imp.sampleRows.map(function (r) {
-    return r.map(function (c) { return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',');
-  }).join('\r\n');
-  var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  var a = h('a', { href: url, download: S.imp.sampleName });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  var url = String(C.API_BASE).replace(/\/$/, '').replace(/\/api\/v1$/, '') + '/template.xlsx';
+  try { tg.openLink(url); } catch (e) { window.open(url, '_blank'); }
 }
 
 function Import(root, args, scr) {
@@ -736,7 +732,7 @@ function Import(root, args, scr) {
   function pick(errText) {
     hideMain();
     box.replaceChildren();
-    var fileIn = h('input', { type: 'file', accept: '.csv,.xlsx', hidden: true });
+    var fileIn = h('input', { type: 'file', accept: '.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hidden: true });
     var msg = h('div', { class: 'err', text: errText || '' });
     fileIn.addEventListener('change', function () {
       var file = fileIn.files && fileIn.files[0];
@@ -746,15 +742,15 @@ function Import(root, args, scr) {
       if (file.size > 5 * 1024 * 1024) { msg.textContent = S.imp.fileBig; return; }
       upload(file);
     });
-    var cols = h('div', { class: 'list' }, S.imp.cols.map(function (c) {
-      return h('div', { class: 'row plain' }, h('div', { class: 'main' }, h('div', { text: c[0] }), h('div', { class: 'hint', text: c[1] })));
-    }));
+    function step(n, title, body, btn) {
+      return h('div', { class: 'stepcard' },
+        h('div', { class: 'stepnum', text: String(n) }),
+        h('div', { class: 'stepbody' }, h('div', { class: 'steptitle', text: title }), h('div', { class: 'hint', text: body }), btn || null));
+    }
     box.append(h('p', { text: S.imp.intro }),
-      h('div', { class: 'section', text: S.imp.colsTitle }), cols,
-      h('p', { class: 'hint gap', text: S.imp.colsNote }),
-      h('div', { class: 'btns' },
-        h('button', { type: 'button', class: 'btn primary', onclick: function () { fileIn.click(); } }, S.imp.pickFile),
-        h('button', { type: 'button', class: 'btn', onclick: downloadSample }, S.imp.sample)),
+      step(1, S.imp.s1, S.imp.s1d, h('button', { type: 'button', class: 'btn', onclick: downloadSample }, S.imp.sample)),
+      step(2, S.imp.s2, S.imp.s2d),
+      step(3, S.imp.s3, S.imp.s3d, h('button', { type: 'button', class: 'btn primary', onclick: function () { fileIn.click(); } }, S.imp.pickFile)),
       h('p', { class: 'hint gap', text: S.imp.limits }), msg, fileIn);
   }
 
