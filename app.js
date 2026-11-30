@@ -765,7 +765,7 @@ function Import(root, args, scr) {
       step(1, S.imp.s1, S.imp.s1d, h('button', { type: 'button', class: 'btn', onclick: downloadSample }, S.imp.sample)),
       step(2, S.imp.s2, S.imp.s2d),
       step(3, S.imp.s3, S.imp.s3d, h('button', { type: 'button', class: 'btn primary', onclick: function () { fileIn.click(); } }, S.imp.pickFile)),
-      h('p', { class: 'hint gap', text: S.imp.limits }), msg, fileIn);
+      h('p', { class: 'hint gap', text: S.imp.limits }), h('p', { class: 'hint', text: S.imp.noExcel }), msg, fileIn);
   }
 
   async function upload(file) {
