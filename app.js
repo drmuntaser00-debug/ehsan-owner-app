@@ -572,7 +572,15 @@ function ProductEdit(root, args, scr) {
       stock: field(S.edit.stock, input(p.stock == null ? '' : p.stock, { inputmode: 'numeric', maxlength: 12 })),
       category: field(S.edit.category, input(p.category, { maxlength: 80, list: 'cats' })),
       features: field(S.edit.features, textarea(p.features, { maxlength: 2000 })),
-      offer: field(S.edit.offer, input(p.offer, { maxlength: 200, placeholder: S.edit.offerPh }))
+      offer: field(S.edit.offer, input(p.offer, { maxlength: 200, placeholder: S.edit.offerPh })),
+      sale: field(S.edit.saleType, h('select', { class: 'in' },
+        h('option', { value: 'packaged', selected: p.sale_type !== 'loose' }, S.edit.packaged),
+        h('option', { value: 'loose', selected: p.sale_type === 'loose' }, S.edit.loose))),
+      psize: field(S.edit.packSize, input(p.pack_size ? p.pack_size : '', { inputmode: 'decimal', maxlength: 12 })),
+      punit: field(S.edit.packUnit, h('select', { class: 'in' },
+        [['', S.edit.unitNone], ['g', 'جرام'], ['kg', 'كيلو'], ['ml', 'مل'], ['l', 'لتر'], ['piece', 'حبة']].map(function (u) {
+          return h('option', { value: u[0], selected: (p.pack_unit || '') === u[0] }, u[1]);
+        })))
     };
     var active = h('input', { type: 'checkbox', checked: p.active !== false });
     var priceHint = f.price.el.querySelector('.hint');
@@ -580,7 +588,7 @@ function ProductEdit(root, args, scr) {
       var n = parseNum(f.price.control.value);
       priceHint.textContent = isFinite(n) && String(n) !== f.price.control.value.trim() ? S.edit.normalized(n) : '';
     });
-    [f.name, f.price, f.stock, f.category, f.features, f.offer].forEach(function (x) { x.control.addEventListener('input', dirty); });
+    [f.name, f.price, f.stock, f.category, f.features, f.offer, f.sale, f.psize, f.punit].forEach(function (x) { x.control.addEventListener('input', dirty); });
     active.addEventListener('change', dirty);
 
     var img = { url: p.image || '', file: null, link: null, removed: false, preview: '', info: '' };
@@ -638,7 +646,7 @@ function ProductEdit(root, args, scr) {
     box.append(
       f.name.el, f.price.el, f.stock.el,
       f.category.el, h('datalist', { id: 'cats' }, PS.cats.map(function (c) { return h('option', { value: c }); })),
-      f.features.el, f.offer.el, imgBox,
+      f.features.el, f.offer.el, f.sale.el, h('p', { class: 'hint', text: S.edit.saleHint }), f.psize.el, f.punit.el, imgBox,
       h('label', { class: 'check' }, active, h('span', { text: S.edit.active })),
       !isNew && p.updated_at ? h('div', { class: 'hint gap' }, S.edit.lastEdit + ': ' + fmtTime(p.updated_at)) : null,
       del);
@@ -657,6 +665,10 @@ function ProductEdit(root, args, scr) {
       d.features = f.features.control.value.trim();
       d.offer = f.offer.control.value.trim();
       d.active = active.checked;
+      d.sale_type = f.sale.control.value;
+      d.pack_unit = f.punit.control.value;
+      var ps = parseNum(f.psize.control.value || '0');
+      if (!isFinite(ps) || ps < 0 || ps > 1000000) { f.psize.error(S.v.stockBad); ok = false; } else d.pack_size = ps;
       if (d.category.length > 80 || d.features.length > 2000 || d.offer.length > 200) { f.features.error(S.v.tooLong); ok = false; }
       return { ok: ok, data: d };
     }
