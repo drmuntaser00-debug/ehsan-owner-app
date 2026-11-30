@@ -1389,6 +1389,34 @@ function Help(root) {
   if (ME.support_contact) root.append(h('p', { class: 'hint gap-l' }, S.help.support, h('span', { class: 'num', text: ME.support_contact })));
 }
 
+function StoreLink(root, args, scr) {
+  var box = h('div');
+  root.append(titleBar(S.link.title), box);
+  load();
+  function load() { loadInto(scr, box, function () { return api('GET', '/store/link'); }, render); }
+  function render(r) {
+    box.replaceChildren();
+    box.append(h('p', { class: 'hint', text: S.link.info }));
+    if (!r.url) { box.append(h('p', { class: 'hint', text: S.link.noBot })); return; }
+    var qr = qrcode(0, 'M');
+    qr.addData(r.url);
+    qr.make();
+    var img = h('img', { class: 'qr', alt: S.link.qrAlt, src: qr.createDataURL(8, 16) });
+    box.append(h('div', { class: 'qrbox' }, img),
+      h('div', { class: 'num gap', dir: 'ltr', text: r.url }),
+      h('div', { class: 'btns gap' },
+        h('button', { type: 'button', class: 'btn primary', onclick: function () { copyText(r.url); } }, S.copy),
+        h('button', { type: 'button', class: 'btn', onclick: function () {
+          try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(r.url) + '&text=' + encodeURIComponent(S.link.shareText)); } catch (e) { copyText(r.url); }
+        } }, S.link.share)),
+      h('div', { class: 'gap-l' }, h('button', { type: 'button', class: 'link bad', onclick: async function () {
+        if (!(await ask(S.link.regenAsk))) return;
+        try { await api('POST', '/store/link/regenerate', { body: {} }); buzz('success'); toast(S.link.regenDone); load(); }
+        catch (e) { fail(e); }
+      } }, S.link.regen)));
+  }
+}
+
 function More(root) {
   root.append(titleBar(S.more.title));
   if (ME.store && ME.store.name) root.append(h('div', { class: 'hint', text: ME.store.name }));
@@ -1396,6 +1424,7 @@ function More(root) {
   var go = function (label, fn) { list.append(tap(h('div', { class: 'row go' }, h('div', { class: 'main', text: label })), fn)); };
   if (canManage()) go(S.more.offers, function () { push(Offers, {}); });
   if (isOwner()) go(S.more.staff, function () { push(Staff, {}); });
+  if (isOwner()) go(S.more.link, function () { push(StoreLink, {}); });
   if (isOwner()) go(S.more.settings, function () { push(Settings, {}); });
   go(S.more.help, function () { push(Help, {}); });
   root.append(list, footerVersion());

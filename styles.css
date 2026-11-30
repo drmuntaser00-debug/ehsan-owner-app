@@ -213,3 +213,6 @@ input[type="date"]::-webkit-date-and-time-value { text-align: start; }
 .stepbody { flex: 1; min-width: 0; }
 .steptitle { font-weight: 600; margin-bottom: 2px; }
 .stepbody .btn { margin-top: 10px; }
+
+.qrbox{display:flex;justify-content:center;padding:12px;background:#fff;border-radius:12px;margin-top:12px}
+.qr{width:240px;height:240px;image-rendering:pixelated}

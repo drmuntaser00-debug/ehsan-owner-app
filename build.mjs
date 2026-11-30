@@ -14,7 +14,7 @@ const apiOrigin = new URL(m[1]).origin;
 
 let html = readFileSync('index.html', 'utf8').replaceAll('__API_ORIGIN__', apiOrigin);
 
-for (const file of ['styles.css', 'strings.ar.js', 'app.js']) {
+for (const file of ['styles.css', 'strings.ar.js', 'qrcode.js', 'app.js']) {
   const buf = readFileSync(file);
   const hash = createHash('sha256').update(buf).digest('hex').slice(0, 8);
   const name = file.replace(/(\.[a-z]+)$/, `.${hash}$1`).replace('.ar.', '.ar.');
