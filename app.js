@@ -732,13 +732,12 @@ function Import(root, args, scr) {
   function pick(errText) {
     hideMain();
     box.replaceChildren();
-    var fileIn = h('input', { type: 'file', accept: '.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hidden: true });
+    var fileIn = h('input', { type: 'file', accept: '.xlsx,.csv,.txt,.tsv,text/*,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hidden: true });
     var msg = h('div', { class: 'err', text: errText || '' });
     fileIn.addEventListener('change', function () {
       var file = fileIn.files && fileIn.files[0];
       fileIn.value = '';
       if (!file) return;
-      if (!/\.(csv|xlsx)$/i.test(file.name)) { msg.textContent = S.imp.fileBad; return; }
       if (file.size > 5 * 1024 * 1024) { msg.textContent = S.imp.fileBig; return; }
       upload(file);
     });
